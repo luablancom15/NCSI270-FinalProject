@@ -1,0 +1,31 @@
+digraph strategies {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.5, ranksep=0.45, label="Nuisance strategies compared (XCP-D 0.10.1, identical except regressors)", labelloc=t];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, margin="0.16,0.07"];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  shared [label="Shared settings (both strategies)\nfMRIPrep 24.1.1 denoised BOLD (MNI152NLin2009cAsym res-2)\nFD > 0.3 mm scrubbing (same censored volumes for all 90 subjects)\nband-pass 0.01–0.08 Hz · smoothing 0 mm · interpolated output\nGordon333Ext · min-coverage 0.20 · Pearson correlation (non-censored volumes)", fillcolor="#f2f2f2", width=7.2];
+
+  subgraph cluster_36P {
+    label="36P  (PRIMARY)  — WITH global signal regression";
+    style="rounded,filled"; fillcolor="#deebf7"; fontname="Helvetica-Bold"; fontsize=11;
+    p36 [label="36 regressors (per volume)\n• 6 motion parameters × (value, derivative, square, derivative²) = 24\n• white matter × 4 = 4\n• CSF × 4 = 4\n• global signal × 4 = 4\nno cosine (drift) columns", fillcolor="#ffffff"];
+    gsr [label="GSR: YES\nremoves the mean signal of the whole brain\nlowers between-region correlations", fillcolor="#bdd7ee"];
+    res36 [label="Block DMN × FPN mean z (N = 79)\nMC 0.030 · EB 0.035 · LB 0.006\nANCOVA group p = 0.120", fillcolor="#ffffff"];
+    p36 -> gsr -> res36;
+  }
+
+  subgraph cluster_aC {
+    label="aCompCor  (SENSITIVITY) — WITHOUT global signal regression";
+    style="rounded,filled"; fillcolor="#e2f0d9"; fontname="Helvetica-Bold"; fontsize=11;
+    pac [label="32 regressors (per volume)\n• 6 motion parameters × (value, derivative) = 12\n• 5 CSF aCompCor components = 5\n• 5 WM aCompCor components = 5\n• 10 cosine (drift) terms = 10\nno global signal column", fillcolor="#ffffff"];
+    nogsr [label="GSR: NO\nglobal signal left in the data", fillcolor="#c5e0b4"];
+    resac [label="Block DMN × FPN mean z (N = 79)\nMC 0.129 · EB 0.128 · LB 0.106\nANCOVA group p = 0.212", fillcolor="#ffffff"];
+    pac -> nogsr -> resac;
+  }
+
+  shared -> p36;
+  shared -> pac;
+  cmp [label="Same conclusion in both: no significant group effect; no edge survives FDR.\nLevels differ by strategy (≈ 0.03 vs 0.13): compare patterns within a strategy, not levels across.", shape=note, fillcolor="#fff2cc", fontsize=10];
+  res36 -> cmp [arrowhead=none];
+  resac -> cmp [arrowhead=none];
+}

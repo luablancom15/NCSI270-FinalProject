@@ -1,0 +1,24 @@
+digraph cleaning {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.45, ranksep=0.35, label="Data cleaning pipeline: from raw BIDS to the analysis sample", labelloc=t];
+  node  [shape=box, style="rounded,filled", fillcolor="#f2f2f2", fontname="Helvetica", fontsize=10, margin="0.16,0.07"];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444"];
+
+  raw   [label="Course participants file: 92\nBIDS dataset ds001747 v1.1.0"];
+  excl1 [label="Excluded before processing: 2\nsub-3885 (T1w only, no resting BOLD)\nsub-3966 (resting BOLD only, no T1w)\n→ 90 participants with T1w and resting BOLD", fillcolor="#fde9e7"];
+  fmp   [label="fMRIPrep 24.1.1 (Nipype)\nT1w: intensity non-uniformity correction, skull-stripping, ANTs/FSL segmentation,\nFreeSurfer 7.3.2, nonlinear normalisation to MNI152NLin2009cAsym (TemplateFlow)\nBOLD: reference image, MCFLIRT head motion, slice-timing correction (offset 0.39 s),\nBBR coregistration to T1w (6 DOF), confounds (FD, DVARS, global signal, CompCor),\nresampled to 2 mm\nNo fieldmaps: no susceptibility distortion correction\nsub-3925 kept (TR 0.928 s; others 0.875 s)"];
+  rerun [label="First run: 71 complete; 19 failed in FreeSurfer\n(error copying the shared fsaverage template)\nRe-run with the same settings: 19 completed → 90 complete", fillcolor="#fff2cc"];
+  sqc   [label="Spatial coverage QC (functional vs anatomical mask)\nDice, anatomical coverage, centroid offset, L/R asymmetry\nPASS 67 · WARN 23 (kept, flagged: offset 8–14 mm) · FAIL 0", fillcolor="#fff2cc"];
+  xcp   [label="XCP-D 0.10.1, mode none, Gordon333Ext, all 90 participants\nFD > 0.3 mm censoring · band-pass 0.01–0.08 Hz · no smoothing · interpolated output · Pearson r\nPrimary: 36P (with GSR) · Sensitivity: aCompCor (without GSR)"];
+  cov   [label="Parcel coverage rule (62 DMN/FPN parcels, min-coverage 0.20, rule A)\nSubjects with any parcel below 0.20 excluded: 9 (MC 3, EB 1, LB 5)\n→ 81 (Sensitivity A)", fillcolor="#fde9e7"];
+  cens  [label="Motion censoring rule: more than 50 % of volumes censored\nExcluded: 2 (sub-3882 MC, sub-3941 EB)\n→ 79 (primary sample)", fillcolor="#fde9e7"];
+  dqc   [label="Denoised BOLD QC (voxel level), 158 of 158 files, 79 primary subjects\nNaN/Inf: 0 · all-NaN volumes: 0 · length matches censoring file: 158/158 · hard failures: 0\nZero-variance voxels in mask: max 0.6 % (none above 1 %)\nDVARS vs FD (Spearman > 0.30, flagged, not excluded): 10 files (36P: sub-3895, 3910, 3912, 3948)", fillcolor="#d9ead3"];
+  qcfc  [label="QC-FC (correlation of edges with mean FD across subjects, N = 79)\n36P: 101 of 1891 edges p < 0.05 (5.3 %); DMN–FPN block 57 of 897\naCompCor: 73 of 1891 edges (3.9 %); DMN–FPN block 35 of 897\nNo dependence of QC-FC on inter-parcel distance (ρ = 0.00 and 0.02)", fillcolor="#d9ead3"];
+  prim  [label="PRIMARY SAMPLE: N = 79\nMC 29 · EB 24 · LB 26", fillcolor="#c6e0b4", penwidth=2];
+  sens  [label="Sensitivity analyses\nA: 81 (no censoring rule) · B: 77 (without sub-3895, sub-3963)\nC: 89 (56 parcels, 0.35) · D: 54 (62 parcels, 0.35)", fillcolor="#e2efda"];
+
+  raw -> excl1 [style=dashed, arrowhead=normal];
+  raw -> fmp;
+  fmp -> rerun [style=dashed, arrowhead=none];
+  fmp -> sqc -> xcp -> cov -> cens -> dqc -> qcfc -> prim;
+  prim -> sens [style=dashed];
+}

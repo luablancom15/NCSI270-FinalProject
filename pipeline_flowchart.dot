@@ -1,0 +1,20 @@
+digraph pipeline {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.42, label="Processing pipeline: fMRIPrep → XCP-D → DMN–FPN coupling", labelloc=t];
+  node  [shape=box, style="rounded,filled", fillcolor="#f2f2f2", fontname="Helvetica", fontsize=10, margin="0.18,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444"];
+
+  raw   [label="Raw BIDS (ds001747)\n90 subjects: T1w + resting BOLD\nno fieldmaps"];
+  fmp   [label="fMRIPrep 24.1.1\nT1w: FreeSurfer, brain mask, MNI152NLin2009cAsym\nBOLD: HMC, coregistration to T1w, res-2 MNI\n71 first run + 19 rerun = 90"];
+  qc1   [label="QC 1: spatial coverage (fmri_space_qc)\nDice, anatomical coverage, centroid offset, L/R imbalance\nPASS 67 · WARN 23 (kept, flagged) · FAIL 0", fillcolor="#fff2cc"];
+  xcp   [label="XCP-D 0.10.1, mode none\nnuisance: 36P (with GSR, primary)  |  aCompCor (no GSR, sensitivity)\nFD > 0.3 mm scrubbing · band-pass 0.01–0.08 Hz · no smoothing\ninterpolated output · Gordon333Ext · min-coverage 0.20"];
+  qc2   [label="QC 2: XCP-D outputs\nregressors (design files) · motion and censoring · matrix integrity\nn/a vs coverage · row/column order vs atlas", fillcolor="#fff2cc"];
+  roi   [label="ROI selection\n62 parcels: 39 DMN (Default) + 23 FPN (FrontoParietal)\ncoverage rule A (≥ 0.20) · censoring rule (> 50 % excluded)"];
+  qc3   [label="QC 3: denoised BOLD (voxel level)\nNaN/Inf · zero-variance voxels · DVARS vs FD\nin progress for the 79 primary subjects", fillcolor="#fce5cd"];
+  subj  [label="Subject level\nPearson r on non-censored volumes (checked vs XCP-D)\nFisher z = arctanh(r)\nprimary: mean z over 897 DMN×FPN pairs\nreference: intra-DMN (741), intra-FPN (253)"];
+  grp   [label="Group level (descriptive)\ngroup-averaged matrices (heatmaps) · network summary\nboxplots and violins of the primary variable"];
+  inf   [label="Inferential (provisional)\nANOVA one-way (support)\nANCOVA main: group + age + sex + retained volumes\nsensitivity: aCompCor · pairwise (Holm) if group effect significant\nedge-wise: 897 connections, FDR (BH)"];
+
+  raw -> fmp -> qc1 -> xcp -> qc2 -> roi -> qc3 -> subj -> grp;
+  subj -> inf;
+  grp -> inf [style=dashed, label=" context", arrowhead=none];
+}

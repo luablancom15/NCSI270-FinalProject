@@ -1,0 +1,27 @@
+digraph participants {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.5, ranksep=0.38, label="Participant flow", labelloc=t];
+  node  [shape=box, style="rounded,filled", fillcolor="#f2f2f2", fontname="Helvetica", fontsize=10, margin="0.2,0.08", width=3.6];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444"];
+
+  course [label="Course participants file: 92\n(MC 33 · EB 26 · LB 31 in BIDS)"];
+  excl0  [label="Excluded before processing: 2\nsub-3885 (T1w only, no BOLD)\nsub-3966 (BOLD only, no T1w)", fillcolor="#fde9e7"];
+  bids   [label="BIDS dataset: 90\nMC 33 · EB 26 · LB 31"];
+  fmp    [label="fMRIPrep and XCP-D outputs: 90\nfMRIPrep first run 71 + rerun 19\nXCP-D 0.20, 62 parcels: 90 processed"];
+  spat   [label="Spatial coverage QC: 90\nPASS 67 · WARN 23 (retained, flagged)"];
+  cov    [label="Coverage rule A (≥ 0.20, any of 62 parcels)\nexcluded: 9 · MC 3, EB 1, LB 5", fillcolor="#fde9e7"];
+  sensA  [label="Sensitivity A: 81\nMC 30 · EB 25 · LB 26\n(no censoring rule)", fillcolor="#e2efda"];
+  cens   [label="Censoring > 50 % of volumes\nexcluded: 2 · sub-3882 (MC), sub-3941 (EB)", fillcolor="#fde9e7"];
+  prim   [label="PRIMARY ANALYSIS: 79\nMC 29 · EB 24 · LB 26", fillcolor="#c6e0b4", penwidth=2];
+  sensB  [label="Sensitivity B: 77\nprimary minus sub-3895 (LB) and sub-3963 (EB)\nMC 29 · EB 23 · LB 25", fillcolor="#e2efda"];
+
+  alt035 [label="Sensitivities at coverage ≥ 0.35\nC: 56 parcels, 1 excluded (sub-3962) → 89\nD: 62 parcels, 36 excluded → 54", fillcolor="#e2efda"];
+
+  course -> bids;
+  course -> excl0 [style=dashed, arrowhead=none];
+  bids -> fmp -> spat -> cov;
+  cov -> sensA;
+  sensA -> cens;
+  cens -> prim;
+  prim -> sensB;
+  fmp -> alt035 [style=dashed, label=" 0.35 runs", arrowhead=normal];
+}
